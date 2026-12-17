@@ -40,10 +40,12 @@
 
 
 ## ⚔️ GitHub Activity
-<div align="center">
-    <img alt="Github Info Panel" src="https://raw.githubusercontent.com/Goodnameisfordoggy/Goodnameisfordoggy/main/generated/panel.svg" width="100%" >
-</div>
 
 <div align="center">
     <img alt="GitHub Contribution Snake" src="https://raw.githubusercontent.com/Goodnameisfordoggy/Goodnameisfordoggy/main/generated/calendar.svg" width="100%">
 </div>
+
+<div align="center">
+    <img alt="Github Info Panel" src="https://raw.githubusercontent.com/Goodnameisfordoggy/Goodnameisfordoggy/main/generated/panel.svg" width="100%" >
+</div>
+

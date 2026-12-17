@@ -236,6 +236,9 @@ query {
       contributionCalendar {{
         totalContributions
       }}
+      totalCommitContributions
+      totalPullRequestReviewContributions
+      totalIssueContributions
     }}
 """
 
@@ -286,32 +289,27 @@ query {{
 
 
     @staticmethod
-    def panel_viewer(year: str) -> str:
+    def panel_viewer() -> str:
         """
         :return: 面板所需的 viewer 级字段查询（名称/头像/关注/星标/赞助/PR/Issue 等）
         """
-        return f"""
-query {{
-  viewer {{
+        return """
+query {
+  viewer {
     login
     name
     avatarUrl
     createdAt
-    followers {{ totalCount }}
-    following {{ totalCount }}
-    starredRepositories {{ totalCount }}
-    watching {{ totalCount }}
-    sponsorshipsAsSponsor {{ totalCount }}
-    sponsorshipsAsMaintainer {{ totalCount }}
-    issues {{ totalCount }}
-    pullRequests {{ totalCount }}
-    contributionsCollection(from: "2008-01-01T00:00:00Z", to: "{int(year) + 1}-01-01T00:00:00Z") {{
-      totalCommitContributions
-      totalPullRequestReviewContributions
-      totalIssueContributions
-    }}
-  }}
-}}
+    followers { totalCount }
+    following { totalCount }
+    starredRepositories { totalCount }
+    watching { totalCount }
+    sponsorshipsAsSponsor { totalCount }
+    sponsorshipsAsMaintainer { totalCount }
+    issues { totalCount }
+    pullRequests { totalCount }
+  }
+}
 """
 
     @staticmethod
@@ -365,6 +363,7 @@ class Stats(object):
         self._lines_changed: Optional[Tuple[int, int]] = None
         self._views: Optional[int] = None
         self._contribution_calendar: Optional[Dict] = None
+        self._contribution_totals: Optional[Tuple[int, int, int]] = None
         self._panel: Optional[Dict] = None
 
     async def to_str(self) -> str:
@@ -610,6 +609,35 @@ Languages:
         return best, highest, avg
 
     @property
+    async def contribution_totals(self) -> Tuple[int, int, int]:
+        """
+        :return: (总提交数, 总 PR 评审数, 总 issue 贡献数)，按年累加得到
+        """
+        if self._contribution_totals is not None:
+            return self._contribution_totals
+
+        years = (
+            (await self.queries.query(Queries.contrib_years()))
+            .get("data", {})
+            .get("viewer", {})
+            .get("contributionsCollection", {})
+            .get("contributionYears", [])
+        )
+        by_year = (
+            (await self.queries.query(Queries.all_contribs(years)))
+            .get("data", {})
+            .get("viewer", {})
+            .values()
+        )
+        commits = pr_reviews = issues = 0
+        for year in by_year:
+            commits += year.get("totalCommitContributions", 0) or 0
+            pr_reviews += year.get("totalPullRequestReviewContributions", 0) or 0
+            issues += year.get("totalIssueContributions", 0) or 0
+        self._contribution_totals = (commits, pr_reviews, issues)
+        return self._contribution_totals
+
+    @property
     async def panel(self) -> Dict:
         """
         :return: 信息面板所需的全部统计数据（名称/头像/社区/活动/仓库/提交）
@@ -617,8 +645,7 @@ Languages:
         if self._panel is not None:
             return self._panel
 
-        year = datetime.now().year
-        raw = await self.queries.query(Queries.panel_viewer(str(year)))
+        raw = await self.queries.query(Queries.panel_viewer())
         viewer = raw.get("data", {}).get("viewer", {}) or {}
 
         name = viewer.get("name") or viewer.get("login", "")
@@ -636,7 +663,7 @@ Languages:
         def tc(obj):
             return (obj or {}).get("totalCount", 0) or 0
 
-        cc = viewer.get("contributionsCollection", {}) or {}
+        commits, pr_reviewed, issues_comments = await self.contribution_totals
 
         raw2 = await self.queries.query(Queries.panel_repos())
         repos = (
@@ -669,11 +696,11 @@ Languages:
             "starred": tc(viewer.get("starredRepositories")),
             "watching": tc(viewer.get("watching")),
             "sponsoring": tc(viewer.get("sponsorshipsAsSponsor")),
-            "commits": cc.get("totalCommitContributions", 0) or 0,
+            "commits": commits,
             "pr_opened": tc(viewer.get("pullRequests")),
-            "pr_reviewed": cc.get("totalPullRequestReviewContributions", 0) or 0,
+            "pr_reviewed": pr_reviewed,
             "issues_opened": tc(viewer.get("issues")),
-            "issues_comments": cc.get("totalIssueContributions", 0) or 0,
+            "issues_comments": issues_comments,
             "repos": len(await self.repos),
             "license": license_,
             "stargazers": await self.stargazers,

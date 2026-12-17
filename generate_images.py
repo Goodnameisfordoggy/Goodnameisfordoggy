@@ -18,6 +18,7 @@ import asyncio
 import aiohttp
 from collections import deque
 from datetime import datetime
+from html import escape
 from github_stats import Stats
 
 
@@ -328,7 +329,7 @@ async def generate_panel(s: Stats) -> None:
 
     data = await s.panel
     for key, value in data.items():
-        output = output.replace("{{ " + key + " }}", str(value))
+        output = output.replace("{{ " + key + " }}", escape(str(value), quote=True))
 
     generate_output_folder()
     with open("generated/panel.svg", "w", encoding="utf-8") as f:
