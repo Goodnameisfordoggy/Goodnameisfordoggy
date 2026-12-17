@@ -363,6 +363,7 @@ class Stats(object):
         self._lines_changed: Optional[Tuple[int, int]] = None
         self._views: Optional[int] = None
         self._contribution_calendar: Optional[Dict] = None
+        self._contribution_data_cache: Optional[Dict] = None
         self._contribution_totals: Optional[Tuple[int, int, int]] = None
         self._panel: Optional[Dict] = None
 
@@ -541,6 +542,24 @@ Languages:
         assert self._repos is not None
         return self._repos
 
+    async def _contribution_data(self) -> Dict:
+        """获取按年划分的贡献数据（含总贡献与三项细分），缓存避免重复查询"""
+        if self._contribution_data_cache is not None:
+            return self._contribution_data_cache
+        years = (
+            (await self.queries.query(Queries.contrib_years()))
+            .get("data", {})
+            .get("viewer", {})
+            .get("contributionsCollection", {})
+            .get("contributionYears", [])
+        )
+        self._contribution_data_cache = (
+            (await self.queries.query(Queries.all_contribs(years)))
+            .get("data", {})
+            .get("viewer", {})
+        )
+        return self._contribution_data_cache
+
     @property
     async def total_contributions(self) -> int:
         """
@@ -550,20 +569,7 @@ Languages:
             return self._total_contributions
 
         self._total_contributions = 0
-        years = (
-            (await self.queries.query(Queries.contrib_years()))
-            .get("data", {})
-            .get("viewer", {})
-            .get("contributionsCollection", {})
-            .get("contributionYears", [])
-        )
-        by_year = (
-            (await self.queries.query(Queries.all_contribs(years)))
-            .get("data", {})
-            .get("viewer", {})
-            .values()
-        )
-        for year in by_year:
+        for year in (await self._contribution_data()).values():
             self._total_contributions += year.get("contributionCalendar", {}).get(
                 "totalContributions", 0
             )
@@ -616,21 +622,8 @@ Languages:
         if self._contribution_totals is not None:
             return self._contribution_totals
 
-        years = (
-            (await self.queries.query(Queries.contrib_years()))
-            .get("data", {})
-            .get("viewer", {})
-            .get("contributionsCollection", {})
-            .get("contributionYears", [])
-        )
-        by_year = (
-            (await self.queries.query(Queries.all_contribs(years)))
-            .get("data", {})
-            .get("viewer", {})
-            .values()
-        )
         commits = pr_reviews = issues = 0
-        for year in by_year:
+        for year in (await self._contribution_data()).values():
             commits += year.get("totalCommitContributions", 0) or 0
             pr_reviews += year.get("totalPullRequestReviewContributions", 0) or 0
             issues += year.get("totalIssueContributions", 0) or 0

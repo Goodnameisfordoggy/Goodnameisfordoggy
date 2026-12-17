@@ -15,16 +15,12 @@ Copyright (c) 2024-2025 by HDJ, All Rights Reserved.
 import os
 import re
 import asyncio
+import base64
 import aiohttp
 from collections import deque
 from datetime import datetime
 from html import escape
 from github_stats import Stats
-
-
-################################################################################
-# Helper Functions
-################################################################################
 
 
 def generate_output_folder() -> None:
@@ -33,11 +29,6 @@ def generate_output_folder() -> None:
     """
     if not os.path.isdir("generated"):
         os.mkdir("generated")
-
-
-################################################################################
-# Individual Image Generation Functions
-################################################################################
 
 
 async def generate_overview(s: Stats) -> None:
@@ -319,15 +310,32 @@ async def generate_calendar(s: Stats) -> None:
         f.write(output)
 
 
-async def generate_panel(s: Stats) -> None:
+async def _avatar_data_uri(url: str, session: aiohttp.ClientSession) -> str:
+    """将头像 URL 拉取为 base64 data URI，避免 SVG 作为 <img> 渲染时无法加载外链图片"""
+    try:
+        async with session.get(url) as resp:
+            if resp.status == 200:
+                data = await resp.read()
+                mime = resp.headers.get("Content-Type", "image/jpeg")
+                return f"data:{mime};base64,{base64.b64encode(data).decode('ascii')}"
+    except Exception:
+        pass
+    return url
+
+
+async def generate_panel(s: Stats, session: aiohttp.ClientSession) -> None:
     """
     生成信息面板（4 列统计）
     :param s: 展示用户的 GitHub 统计信息
+    :param session: 用于拉取头像图片的 aiohttp 会话
     """
     with open("templates/panel.svg", "r", encoding="utf-8") as f:
         output = f.read()
 
     data = await s.panel
+    avatar = data.get("avatar", "")
+    if avatar and not avatar.startswith("data:"):
+        data["avatar"] = await _avatar_data_uri(avatar, session)
     for key, value in data.items():
         output = output.replace("{{ " + key + " }}", escape(str(value), quote=True))
 
@@ -347,7 +355,6 @@ async def main() -> None:
     """
     access_token = os.getenv("ACCESS_TOKEN")
     if not access_token:
-        # access_token = os.getenv("GITHUB_TOKEN")
         raise Exception("A personal access token is required to proceed!")
     user = os.getenv("GITHUB_ACTOR")  # GitHub Actions 自动注入的内置环境变量
     if user is None:
@@ -376,7 +383,7 @@ async def main() -> None:
             ignore_forked_repos=ignore_forked_repos,
         )
         await asyncio.gather(
-            generate_languages(s), generate_overview(s), generate_calendar(s), generate_panel(s)
+            generate_languages(s), generate_overview(s), generate_calendar(s), generate_panel(s, session)
         )
 
 
