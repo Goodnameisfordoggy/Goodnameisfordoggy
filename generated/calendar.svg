@@ -22,7 +22,7 @@ svg {
 </style>
 <g>
 <rect x="5" y="5" width="769" height="179" id="background" />
-<text class="title" x="21" y="28">75 contributions in 2026</text>
+<text class="title" x="21" y="28">76 contributions in 2026</text>
 <text class="label" x="21" y="46">Jan</text>
 <text class="label" x="91" y="46">Feb</text>
 <text class="label" x="147" y="46">Mar</text>
@@ -390,7 +390,7 @@ svg {
 <rect x="721" y="84" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.943820" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="721" y="98" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="721" y="112" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.955056" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
-<rect x="721" y="126" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.960674" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
+<rect x="721" y="126" width="11" height="11" rx="2" fill="#40c463"><animate attributeName="fill" values="#40c463;#ebedf0" keyTimes="0;0.960674" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="721" y="140" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="735" y="56" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="735" y="70" width="11" height="11" rx="2" fill="#ebedf0"/>
