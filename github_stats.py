@@ -16,6 +16,7 @@ import os
 import aiohttp
 import asyncio
 import requests
+from datetime import datetime
 from typing import Dict, List, Optional, Set, Tuple, Any, cast
 
 ###############################################################################
@@ -254,6 +255,36 @@ query {{
 """
 
 
+    @staticmethod
+    def contribs_calendar(year: str) -> str:
+        """
+        :param year: 查询的年份
+        :return: 针对特定年份贡献日历（逐日）的 GraphQL 查询
+        """
+        return f"""
+query {{
+  viewer {{
+    contributionsCollection(
+        from: "{year}-01-01T00:00:00Z",
+        to: "{int(year) + 1}-01-01T00:00:00Z"
+    ) {{
+      contributionCalendar {{
+        totalContributions
+        weeks {{
+          contributionDays {{
+            date
+            weekday
+            contributionCount
+            color
+          }}
+        }}
+      }}
+    }}
+  }}
+}}
+"""
+
+
 class Stats(object):
     """
     获取并存储有关 GitHub 使用情况的统计数据。
@@ -282,6 +313,7 @@ class Stats(object):
         self._repos: Optional[Set[str]] = None
         self._lines_changed: Optional[Tuple[int, int]] = None
         self._views: Optional[int] = None
+        self._contribution_calendar: Optional[Dict] = None
 
     async def to_str(self) -> str:
         """
@@ -485,6 +517,24 @@ Languages:
                 "totalContributions", 0
             )
         return cast(int, self._total_contributions)
+
+    @property
+    async def contribution_calendar(self) -> Dict:
+        """
+        :return: 当前年份的贡献日历（含逐日贡献数、颜色与星期几）
+        """
+        if self._contribution_calendar is not None:
+            return self._contribution_calendar
+
+        year = datetime.now().year
+        raw = await self.queries.query(Queries.contribs_calendar(str(year)))
+        self._contribution_calendar = (
+            raw.get("data", {})
+            .get("viewer", {})
+            .get("contributionsCollection", {})
+            .get("contributionCalendar", {})
+        )
+        return self._contribution_calendar
 
     @property
     async def lines_changed(self) -> Tuple[int, int]:

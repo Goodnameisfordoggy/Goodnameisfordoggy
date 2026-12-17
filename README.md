@@ -43,3 +43,7 @@
 <div align="center">
     <img alt="Github Activity" src="https://raw.githubusercontent.com/Goodnameisfordoggy/Goodnameisfordoggy/main/generated/metrics.general.calendar.svg" width="60%" >
 </div>
+
+<div align="center">
+    <img alt="GitHub Contribution Snake" src="https://raw.githubusercontent.com/Goodnameisfordoggy/Goodnameisfordoggy/main/generated/calendar.svg" width="100%">
+</div>

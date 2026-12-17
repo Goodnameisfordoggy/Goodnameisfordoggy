@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="{{ width }}" height="{{ height }}" viewBox="0 0 {{ width }} {{ height }}">
+<style>
+svg {
+  font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif;
+}
+#background {
+  fill: white;
+  stroke: rgb(225, 228, 232);
+  stroke-width: 1px;
+  rx: 6px;
+  ry: 6px;
+}
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  fill: rgb(36, 41, 46);
+}
+.label {
+  font-size: 11px;
+  fill: rgb(88, 96, 105);
+}
+</style>
+<g>
+<rect x="5" y="5" width="{{ bg_width }}" height="{{ bg_height }}" id="background" />
+<text class="title" x="21" y="28">{{ title }}</text>
+{{ month_labels }}
+{{ calendar_grid }}
+{{ snake }}
+{{ legend }}
+</g>
+</svg>

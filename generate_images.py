@@ -16,6 +16,8 @@ import os
 import re
 import asyncio
 import aiohttp
+from collections import deque
+from datetime import datetime
 from github_stats import Stats
 
 
@@ -57,7 +59,7 @@ async def generate_overview(s: Stats) -> None:
 
     # 输出到储存库
     generate_output_folder()
-    with open("generated/overview.svg", "w") as f:
+    with open("generated/overview.svg", "w", encoding="utf-8") as f:
         f.write(output)
 
 
@@ -99,7 +101,220 @@ fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8z"></path></svg>
 
     # 输出到储存库
     generate_output_folder()
-    with open("generated/languages.svg", "w") as f:
+    with open("generated/languages.svg", "w", encoding="utf-8") as f:
+        f.write(output)
+
+
+# 贡献日历热力图布局参数（单位：px）
+CELL = 11
+GAP = 3
+PITCH = CELL + GAP  # 14
+GRID_LEFT = 21
+GRID_TOP = 56
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+LEVEL_COLORS = ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"]
+
+# 贪吃蛇动画参数
+SNAKE_LEN = 6        # 蛇总长度（头 + 身体段数）
+STEP_MS = 180        # 每步（每格）时长
+TRAIL = SNAKE_LEN    # 吃完最后一个后蛇再前进几格，让尾部自然滑出
+HEAD_COLOR = "#0969da"
+BODY_END_COLOR = "#dbeafe"  # 尾部最浅色（头到尾渐变色）
+
+DIRS = [(0, -1), (1, 0), (0, 1), (-1, 0)]  # 上、右、下、左（列, 行）
+
+
+def lerp_color(c1: str, c2: str, t: float) -> str:
+    """在两种 #rrggbb 颜色之间线性插值，t=0 取 c1，t=1 取 c2"""
+    r1, g1, b1 = int(c1[1:3], 16), int(c1[3:5], 16), int(c1[5:7], 16)
+    r2, g2, b2 = int(c2[1:3], 16), int(c2[3:5], 16), int(c2[5:7], 16)
+    r = int(r1 + (r2 - r1) * t)
+    g = int(g1 + (g2 - g1) * t)
+    b = int(b1 + (b2 - b1) * t)
+    return f"#{r:02x}{g:02x}{b:02x}"
+
+
+async def generate_calendar(s: Stats) -> None:
+    """
+    生成一整年（当前年份）的贡献日历热力图，并叠加一条贪吃蛇：
+    蛇从左上角出发，朝最近的贡献格子直冲，边走边吃，吃光后循环重放。
+    :param s: 展示用户的 GitHub 统计信息
+    """
+    with open("templates/calendar.svg", "r") as f:
+        output = f.read()
+
+    calendar = await s.contribution_calendar
+    total = calendar.get("totalContributions", 0) or 0
+    weeks = calendar.get("weeks", [])
+    year = datetime.now().year
+    num_weeks = len(weeks)
+
+    # 用真实数据填充 num_weeks x 7 网格，首尾缺失处留空
+    grid = [[None] * 7 for _ in range(num_weeks)]
+    for c, week in enumerate(weeks):
+        for day in week.get("contributionDays", []):
+            w = day.get("weekday", 0)
+            if 0 <= w <= 6:
+                grid[c][w] = day
+
+    # 所有贡献格子坐标
+    food_set = set()
+    for c in range(num_weeks):
+        for w in range(7):
+            day = grid[c][w]
+            if day is not None and day.get("contributionCount", 0) > 0:
+                food_set.add((c, w))
+
+    # 贪吃蛇：只能直行/左转/右转（禁止 180° 掉头），用 BFS 朝最近贡献格子寻路，边走边吃
+    def next_moves(c: int, r: int, h: int):
+        for hh in (h, (h - 1) % 4, (h + 1) % 4):  # 直行、左转、右转
+            dc, dw = DIRS[hh]
+            nc, nr = c + dc, r + dw
+            if 0 <= nc < num_weeks and 0 <= nr < 7:
+                yield nc, nr, hh
+
+    def bfs_nearest(c: int, r: int, h):
+        q = deque()
+        parent = {}
+        for hh in (range(4) if h is None else (h,)):
+            st = (c, r, hh)
+            q.append(st)
+            parent[st] = None
+        while q:
+            cur = q.popleft()
+            cc, rr, hh = cur
+            if (cc, rr) in food_set:
+                cells = []
+                node = cur
+                while node is not None:
+                    cells.append((node[0], node[1]))
+                    node = parent[node]
+                cells.reverse()
+                return cells, hh
+            for ns in next_moves(cc, rr, hh):
+                if ns not in parent:
+                    parent[ns] = cur
+                    q.append(ns)
+        return None, None
+
+    path = [(0, 0)]
+    head = (0, 0)
+    heading = None
+    step = 0
+    eaten = {}
+    if head in food_set:
+        food_set.discard(head)
+        eaten[head] = 0
+
+    while food_set:
+        cells, heading = bfs_nearest(head[0], head[1], heading)
+        if cells is None:
+            break
+        for cell in cells[1:]:  # cells[0] 即当前头位置
+            head = cell
+            step += 1
+            path.append(cell)
+            if head in food_set:
+                food_set.discard(head)
+                eaten[head] = step
+
+    # 吃完后原地停留几格，让蛇身滑到位
+    final = path[-1]
+    for _ in range(TRAIL):
+        path.append(final)
+
+    M = len(path)
+
+    step_dur = STEP_MS / 1000.0
+    D = M * step_dur
+    key_times = ";".join(f"{i / M:.6f}" for i in range(M))
+
+    # 热力图格子（贡献格带“被吃消失”动画）
+    cells = []
+    for c in range(num_weeks):
+        for w in range(7):
+            day = grid[c][w]
+            x = GRID_LEFT + c * PITCH
+            y = GRID_TOP + w * PITCH
+            is_food = day is not None and day.get("contributionCount", 0) > 0
+            color = day.get("color", "#ebedf0") if is_food else "#ebedf0"
+            eat_step = eaten.get((c, w))
+            if eat_step is None:
+                cells.append(
+                    f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="2" fill="{color}"/>'
+                )
+                continue
+            kt = eat_step / M
+            if kt <= 0:
+                # 起步就被吃，直接画成空
+                cells.append(
+                    f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="2" fill="#ebedf0"/>'
+                )
+            else:
+                cells.append(
+                    f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="2" fill="{color}">'
+                    f'<animate attributeName="fill" values="{color};#ebedf0" '
+                    f'keyTimes="0;{kt:.6f}" calcMode="discrete" dur="{D:.3f}s" repeatCount="indefinite"/>'
+                    f'</rect>'
+                )
+    calendar_grid = "\n".join(cells)
+
+    # 蛇：头 + 身体，用 SMIL 离散动画逐格移动
+    def seg_rect(k: int) -> str:
+        t = k / (SNAKE_LEN - 1)
+        color = lerp_color(HEAD_COLOR, BODY_END_COLOR, t)
+        x_vals = ";".join(str(GRID_LEFT + path[max(0, i - k)][0] * PITCH) for i in range(M))
+        y_vals = ";".join(str(GRID_TOP + path[max(0, i - k)][1] * PITCH) for i in range(M))
+        x0 = GRID_LEFT + path[0][0] * PITCH
+        y0 = GRID_TOP + path[0][1] * PITCH
+        return (
+            f'<rect x="{x0}" y="{y0}" width="{CELL}" height="{CELL}" rx="2" fill="{color}">'
+            f'<animate attributeName="x" values="{x_vals}" keyTimes="{key_times}" calcMode="discrete" dur="{D:.3f}s" repeatCount="indefinite"/>'
+            f'<animate attributeName="y" values="{y_vals}" keyTimes="{key_times}" calcMode="discrete" dur="{D:.3f}s" repeatCount="indefinite"/>'
+            f'</rect>'
+        )
+
+    snake_segments = [seg_rect(k) for k in range(SNAKE_LEN)]
+    snake = "\n".join(snake_segments)
+
+    # 月份标签
+    month_col = {}
+    for c, week in enumerate(weeks):
+        for day in week.get("contributionDays", []):
+            date = day.get("date", "")
+            if len(date) >= 7:
+                month_col.setdefault(int(date[5:7]), c)
+    month_labels = "\n".join(
+        f'<text class="label" x="{GRID_LEFT + c * PITCH}" y="{GRID_TOP - 10}">{MONTHS[m - 1]}</text>'
+        for m, c in sorted(month_col.items())
+    )
+
+    # 图例（Less → More）
+    legend_y = GRID_TOP + 7 * PITCH + 8
+    legend = f'<text class="label" x="{GRID_LEFT}" y="{legend_y + CELL - 1}">Less</text>'
+    sx = GRID_LEFT + 34
+    for i, color in enumerate(LEVEL_COLORS):
+        legend += (
+            f'<rect x="{sx + i * PITCH}" y="{legend_y}" width="{CELL}" height="{CELL}" rx="2" fill="{color}"/>'
+        )
+    mx = sx + len(LEVEL_COLORS) * PITCH + 4
+    legend += f'<text class="label" x="{mx}" y="{legend_y + CELL - 1}">More</text>'
+
+    width = GRID_LEFT + num_weeks * PITCH + 16
+    height = legend_y + CELL + 16
+
+    output = output.replace("{{ width }}", str(width))
+    output = output.replace("{{ height }}", str(height))
+    output = output.replace("{{ bg_width }}", str(width - 10))
+    output = output.replace("{{ bg_height }}", str(height - 10))
+    output = output.replace("{{ title }}", f"{total:,} contributions in {year}")
+    output = output.replace("{{ month_labels }}", month_labels)
+    output = output.replace("{{ calendar_grid }}", calendar_grid)
+    output = output.replace("{{ snake }}", snake)
+    output = output.replace("{{ legend }}", legend)
+
+    generate_output_folder()
+    with open("generated/calendar.svg", "w", encoding="utf-8") as f:
         f.write(output)
 
 
@@ -142,7 +357,9 @@ async def main() -> None:
             exclude_langs=excluded_langs,
             ignore_forked_repos=ignore_forked_repos,
         )
-        await asyncio.gather(generate_languages(s), generate_overview(s))
+        await asyncio.gather(
+            generate_languages(s), generate_overview(s), generate_calendar(s)
+        )
 
 
 if __name__ == "__main__":
