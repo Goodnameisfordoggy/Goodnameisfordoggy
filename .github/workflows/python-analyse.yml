@@ -16,14 +16,13 @@ jobs:
 
     steps:
     # 检查位于 $GITHUB_WORKSPACE 目录下的存储库，以便该任务能够访问它
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v5
 
-    # 需使用 Python 3.8 版本运行，以确保一致性并使用 aiohttp 库
-    - name: 安装Python 3.8
-      uses: actions/setup-python@v4
+    # 使用 Python 3.12 运行（3.8 已 EOL 且 Ubuntu 26.04 无对应构建）
+    - name: 安装Python 3.12
+      uses: actions/setup-python@v6
       with:
-        python-version: '3.8'
-        architecture: 'x64'
+        python-version: '3.12'
         cache: 'pip'
 
     # 使用 pip 安装依赖
