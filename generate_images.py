@@ -318,6 +318,23 @@ async def generate_calendar(s: Stats) -> None:
         f.write(output)
 
 
+async def generate_panel(s: Stats) -> None:
+    """
+    生成信息面板（4 列统计）
+    :param s: 展示用户的 GitHub 统计信息
+    """
+    with open("templates/panel.svg", "r", encoding="utf-8") as f:
+        output = f.read()
+
+    data = await s.panel
+    for key, value in data.items():
+        output = output.replace("{{ " + key + " }}", str(value))
+
+    generate_output_folder()
+    with open("generated/panel.svg", "w", encoding="utf-8") as f:
+        f.write(output)
+
+
 ################################################################################
 # Main Function
 ################################################################################
@@ -358,7 +375,7 @@ async def main() -> None:
             ignore_forked_repos=ignore_forked_repos,
         )
         await asyncio.gather(
-            generate_languages(s), generate_overview(s), generate_calendar(s)
+            generate_languages(s), generate_overview(s), generate_calendar(s), generate_panel(s)
         )
 
 

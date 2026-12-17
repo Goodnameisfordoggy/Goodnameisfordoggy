@@ -285,6 +285,57 @@ query {{
 """
 
 
+    @staticmethod
+    def panel_viewer(year: str) -> str:
+        """
+        :return: 面板所需的 viewer 级字段查询（名称/头像/关注/星标/赞助/PR/Issue 等）
+        """
+        return f"""
+query {{
+  viewer {{
+    login
+    name
+    avatarUrl
+    createdAt
+    followers {{ totalCount }}
+    following {{ totalCount }}
+    starredRepositories {{ totalCount }}
+    watching {{ totalCount }}
+    sponsorshipsAsSponsor {{ totalCount }}
+    sponsorshipsAsMaintainer {{ totalCount }}
+    issues {{ totalCount }}
+    pullRequests {{ totalCount }}
+    contributionsCollection(from: "2008-01-01T00:00:00Z", to: "{int(year) + 1}-01-01T00:00:00Z") {{
+      totalCommitContributions
+      totalPullRequestReviewContributions
+      totalIssueContributions
+    }}
+  }}
+}}
+"""
+
+    @staticmethod
+    def panel_repos() -> str:
+        """
+        :return: 面板所需的仓库聚合字段查询（watchers/releases/packages/磁盘占用/许可证）
+        """
+        return """
+query {
+  viewer {
+    repositories(first: 100, isFork: false, orderBy: {field: UPDATED_AT, direction: DESC}) {
+      nodes {
+        watchers { totalCount }
+        releases { totalCount }
+        packages { totalCount }
+        diskUsage
+        licenseInfo { name spdxId }
+      }
+    }
+  }
+}
+"""
+
+
 class Stats(object):
     """
     获取并存储有关 GitHub 使用情况的统计数据。
@@ -314,6 +365,7 @@ class Stats(object):
         self._lines_changed: Optional[Tuple[int, int]] = None
         self._views: Optional[int] = None
         self._contribution_calendar: Optional[Dict] = None
+        self._panel: Optional[Dict] = None
 
     async def to_str(self) -> str:
         """
@@ -535,6 +587,107 @@ Languages:
             .get("contributionCalendar", {})
         )
         return self._contribution_calendar
+
+    @staticmethod
+    def _calendar_stats(cal: Dict):
+        """从贡献日历逐日数据计算：最佳连续天数、单日最高、日均"""
+        counts = []
+        for week in cal.get("weeks", []) or []:
+            for day in week.get("contributionDays", []) or []:
+                counts.append(day.get("contributionCount", 0) or 0)
+        if not counts:
+            return 0, 0, "0.00"
+        highest = max(counts)
+        total = sum(counts)
+        avg = f"{total / len(counts):.2f}"
+        best = cur = 0
+        for c in counts:
+            if c > 0:
+                cur += 1
+                best = max(best, cur)
+            else:
+                cur = 0
+        return best, highest, avg
+
+    @property
+    async def panel(self) -> Dict:
+        """
+        :return: 信息面板所需的全部统计数据（名称/头像/社区/活动/仓库/提交）
+        """
+        if self._panel is not None:
+            return self._panel
+
+        year = datetime.now().year
+        raw = await self.queries.query(Queries.panel_viewer(str(year)))
+        viewer = raw.get("data", {}).get("viewer", {}) or {}
+
+        name = viewer.get("name") or viewer.get("login", "")
+        avatar = viewer.get("avatarUrl", "")
+
+        joined = 0
+        created = viewer.get("createdAt", "")
+        if created:
+            try:
+                created_dt = datetime.fromisoformat(created.replace("Z", "+00:00"))
+                joined = max(0, (datetime.now(created_dt.tzinfo) - created_dt).days // 365)
+            except Exception:
+                joined = 0
+
+        def tc(obj):
+            return (obj or {}).get("totalCount", 0) or 0
+
+        cc = viewer.get("contributionsCollection", {}) or {}
+
+        raw2 = await self.queries.query(Queries.panel_repos())
+        repos = (
+            raw2.get("data", {}).get("viewer", {}).get("repositories", {}).get("nodes", [])
+            or []
+        )
+        watchers = releases = packages = disk = 0
+        license_counts = {}
+        for repo in repos:
+            if not isinstance(repo, dict):
+                continue
+            watchers += tc(repo.get("watchers"))
+            releases += tc(repo.get("releases"))
+            packages += tc(repo.get("packages"))
+            disk += repo.get("diskUsage", 0) or 0
+            lic = repo.get("licenseInfo") or {}
+            lic_name = lic.get("spdxId") or lic.get("name")
+            if lic_name:
+                license_counts[lic_name] = license_counts.get(lic_name, 0) + 1
+        license_ = max(license_counts, key=license_counts.get) if license_counts else "None"
+
+        best_streak, highest_day, avg_day = self._calendar_stats(await self.contribution_calendar)
+
+        self._panel = {
+            "name": name,
+            "avatar": avatar,
+            "joined": joined,
+            "followed": tc(viewer.get("followers")),
+            "following": tc(viewer.get("following")),
+            "starred": tc(viewer.get("starredRepositories")),
+            "watching": tc(viewer.get("watching")),
+            "sponsoring": tc(viewer.get("sponsorshipsAsSponsor")),
+            "commits": cc.get("totalCommitContributions", 0) or 0,
+            "pr_opened": tc(viewer.get("pullRequests")),
+            "pr_reviewed": cc.get("totalPullRequestReviewContributions", 0) or 0,
+            "issues_opened": tc(viewer.get("issues")),
+            "issues_comments": cc.get("totalIssueContributions", 0) or 0,
+            "repos": len(await self.repos),
+            "license": license_,
+            "stargazers": await self.stargazers,
+            "forkers": await self.forks,
+            "watchers": watchers,
+            "releases": releases,
+            "packages": packages,
+            "mb_used": f"{disk / 1024:.1f}",
+            "sponsors": tc(viewer.get("sponsorshipsAsMaintainer")),
+            "best_streak": best_streak,
+            "highest_day": highest_day,
+            "avg_day": avg_day,
+        }
+        return self._panel
 
     @property
     async def lines_changed(self) -> Tuple[int, int]:

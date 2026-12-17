@@ -41,7 +41,7 @@
 
 ## ⚔️ GitHub Activity
 <div align="center">
-    <img alt="Github Activity" src="https://raw.githubusercontent.com/Goodnameisfordoggy/Goodnameisfordoggy/main/generated/metrics.general.calendar.svg" width="60%" >
+    <img alt="Github Info Panel" src="https://raw.githubusercontent.com/Goodnameisfordoggy/Goodnameisfordoggy/main/generated/panel.svg" width="100%" >
 </div>
 
 <div align="center">
