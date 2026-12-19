@@ -22,7 +22,7 @@ svg {
 </style>
 <g>
 <rect x="5" y="5" width="769" height="179" id="background" />
-<text class="title" x="21" y="28">77 contributions in 2026</text>
+<text class="title" x="21" y="28">79 contributions in 2026</text>
 <text class="label" x="21" y="46">Jan</text>
 <text class="label" x="91" y="46">Feb</text>
 <text class="label" x="147" y="46">Mar</text>
@@ -39,18 +39,18 @@ svg {
 <rect x="21" y="70" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="21" y="84" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="21" y="98" width="11" height="11" rx="2" fill="#ebedf0"/>
-<rect x="21" y="112" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.067416" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
+<rect x="21" y="112" width="11" height="11" rx="2" fill="#40c463"><animate attributeName="fill" values="#40c463;#ebedf0" keyTimes="0;0.067416" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="21" y="126" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="21" y="140" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.056180" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
-<rect x="35" y="56" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.005618" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
+<rect x="35" y="56" width="11" height="11" rx="2" fill="#40c463"><animate attributeName="fill" values="#40c463;#ebedf0" keyTimes="0;0.005618" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="35" y="70" width="11" height="11" rx="2" fill="#ebedf0"/>
-<rect x="35" y="84" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.028090" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
+<rect x="35" y="84" width="11" height="11" rx="2" fill="#40c463"><animate attributeName="fill" values="#40c463;#ebedf0" keyTimes="0;0.028090" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="35" y="98" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.033708" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="35" y="112" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.039326" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="35" y="126" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.044944" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="35" y="140" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="49" y="56" width="11" height="11" rx="2" fill="#ebedf0"/>
-<rect x="49" y="70" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.016854" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
+<rect x="49" y="70" width="11" height="11" rx="2" fill="#40c463"><animate attributeName="fill" values="#40c463;#ebedf0" keyTimes="0;0.016854" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="49" y="84" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="49" y="98" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="49" y="112" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.078652" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
@@ -110,7 +110,7 @@ svg {
 <rect x="161" y="84" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="161" y="98" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.162921" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="161" y="112" width="11" height="11" rx="2" fill="#ebedf0"/>
-<rect x="161" y="126" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.230337" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
+<rect x="161" y="126" width="11" height="11" rx="2" fill="#40c463"><animate attributeName="fill" values="#40c463;#ebedf0" keyTimes="0;0.230337" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="161" y="140" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="175" y="56" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="175" y="70" width="11" height="11" rx="2" fill="#ebedf0"/>
@@ -190,7 +190,7 @@ svg {
 <rect x="315" y="126" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="315" y="140" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.466292" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="329" y="56" width="11" height="11" rx="2" fill="#ebedf0"/>
-<rect x="329" y="70" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.331461" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
+<rect x="329" y="70" width="11" height="11" rx="2" fill="#40c463"><animate attributeName="fill" values="#40c463;#ebedf0" keyTimes="0;0.331461" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="329" y="84" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.325843" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="329" y="98" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="329" y="112" width="11" height="11" rx="2" fill="#ebedf0"/>
@@ -210,16 +210,16 @@ svg {
 <rect x="357" y="112" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="357" y="126" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="357" y="140" width="11" height="11" rx="2" fill="#ebedf0"/>
-<rect x="371" y="56" width="11" height="11" rx="2" fill="#40c463"><animate attributeName="fill" values="#40c463;#ebedf0" keyTimes="0;0.387640" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
+<rect x="371" y="56" width="11" height="11" rx="2" fill="#30a14e"><animate attributeName="fill" values="#30a14e;#ebedf0" keyTimes="0;0.387640" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="371" y="70" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.393258" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="371" y="84" width="11" height="11" rx="2" fill="#216e39"><animate attributeName="fill" values="#216e39;#ebedf0" keyTimes="0;0.365169" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="371" y="98" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="371" y="112" width="11" height="11" rx="2" fill="#ebedf0"/>
-<rect x="371" y="126" width="11" height="11" rx="2" fill="#40c463"><animate attributeName="fill" values="#40c463;#ebedf0" keyTimes="0;0.426966" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
+<rect x="371" y="126" width="11" height="11" rx="2" fill="#216e39"><animate attributeName="fill" values="#216e39;#ebedf0" keyTimes="0;0.426966" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="371" y="140" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.443820" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
-<rect x="385" y="56" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.382022" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
+<rect x="385" y="56" width="11" height="11" rx="2" fill="#40c463"><animate attributeName="fill" values="#40c463;#ebedf0" keyTimes="0;0.382022" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="385" y="70" width="11" height="11" rx="2" fill="#ebedf0"/>
-<rect x="385" y="84" width="11" height="11" rx="2" fill="#40c463"><animate attributeName="fill" values="#40c463;#ebedf0" keyTimes="0;0.370787" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
+<rect x="385" y="84" width="11" height="11" rx="2" fill="#30a14e"><animate attributeName="fill" values="#30a14e;#ebedf0" keyTimes="0;0.370787" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="385" y="98" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="385" y="112" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="385" y="126" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.432584" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
@@ -232,10 +232,10 @@ svg {
 <rect x="399" y="126" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="399" y="140" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="413" y="56" width="11" height="11" rx="2" fill="#ebedf0"/>
-<rect x="413" y="70" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.533708" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
+<rect x="413" y="70" width="11" height="11" rx="2" fill="#40c463"><animate attributeName="fill" values="#40c463;#ebedf0" keyTimes="0;0.533708" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="413" y="84" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="413" y="98" width="11" height="11" rx="2" fill="#ebedf0"/>
-<rect x="413" y="112" width="11" height="11" rx="2" fill="#30a14e"><animate attributeName="fill" values="#30a14e;#ebedf0" keyTimes="0;0.516854" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
+<rect x="413" y="112" width="11" height="11" rx="2" fill="#216e39"><animate attributeName="fill" values="#216e39;#ebedf0" keyTimes="0;0.516854" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="413" y="126" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="413" y="140" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="427" y="56" width="11" height="11" rx="2" fill="#ebedf0"/>
@@ -388,9 +388,9 @@ svg {
 <rect x="721" y="56" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="721" y="70" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="721" y="84" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.943820" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
-<rect x="721" y="98" width="11" height="11" rx="2" fill="#ebedf0"/>
-<rect x="721" y="112" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.955056" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
-<rect x="721" y="126" width="11" height="11" rx="2" fill="#40c463"><animate attributeName="fill" values="#40c463;#ebedf0" keyTimes="0;0.960674" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
+<rect x="721" y="98" width="11" height="11" rx="2" fill="#9be9a8"><animate attributeName="fill" values="#9be9a8;#ebedf0" keyTimes="0;0.949438" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
+<rect x="721" y="112" width="11" height="11" rx="2" fill="#40c463"><animate attributeName="fill" values="#40c463;#ebedf0" keyTimes="0;0.955056" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
+<rect x="721" y="126" width="11" height="11" rx="2" fill="#216e39"><animate attributeName="fill" values="#216e39;#ebedf0" keyTimes="0;0.960674" calcMode="discrete" dur="32.040s" repeatCount="indefinite"/></rect>
 <rect x="721" y="140" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="735" y="56" width="11" height="11" rx="2" fill="#ebedf0"/>
 <rect x="735" y="70" width="11" height="11" rx="2" fill="#ebedf0"/>
